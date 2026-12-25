@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07030b">
+<title>Для тебя ❤️</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07030b}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#ffe5f4}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;pointer-events:none;animation:introOut 2.8s ease 1.5s forwards}
+#intro h1{font-size:clamp(30px,8vw,52px);font-weight:600;margin:0;text-shadow:0 0 12px #ff45b5,0 0 35px #ff168f}
+#intro p{font-size:13px;letter-spacing:.22em;color:#f7a9d5;margin:14px 0 0}
+#hint{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:12px;letter-spacing:.08em;color:#d78ab9;text-shadow:0 0 12px #ff36ae;opacity:.85;transition:opacity .8s}
+@keyframes introOut{0%{opacity:1}100%{opacity:0;visibility:hidden}}
+</style></head>
+<body>
+<canvas id="scene"></canvas>
+<div id="intro"><h1>Для тебя, моя зайка 🌸</h1><p>С ЛЮБОВЬЮ ❤️</p></div>
+<div id="hint">Коснись экрана ✨</div>
+<script>
+(() => {
+ const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d'),hint=document.getElementById('hint');
+ let w=0,h=0,dpr=1,particles=[],stars=[],started=performance.now(),boost=0;
+ const words=['котик ♥','зайка','квіточка','солнышко','лапочка','родная','моя радость','❤️','нежность'];
+ const rand=(a,b)=>a+Math.random()*(b-a);
+ function insideHeart(x,y){const q=x*x+y*y-1;return q*q*q-x*x*y*y*y<=0}
+ function resize(){
+  dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);build();
+ }
+ function build(){
+  particles=[];stars=[];
+  const count=Math.max(100,Math.min(155,Math.floor(w*h/6000)));
+  for(let i=0;i<count;i++){
+   let x,y;do{x=rand(-1.08,1.08);y=rand(-1.08,1.08)}while(!insideHeart(x,y));
+   particles.push({x,y,phase:rand(0,6.28),word:words[Math.floor(Math.random()*words.length)],size:rand(10,14)});
+  }
+  for(let i=0;i<75;i++)stars.push({x:rand(0,w),y:rand(0,h),r:rand(.5,1.7),phase:rand(0,6.28)});
+ }
+ function draw(now){
+  const t=(now-started)/1000;ctx.clearRect(0,0,w,h);
+  const cx=w/2,cy=h*.47,halo=ctx.createRadialGradient(cx,cy,4,cx,cy,Math.min(w,h)*.58);
+  halo.addColorStop(0,'rgba(150,0,78,.22)');halo.addColorStop(.55,'rgba(75,0,48,.09)');halo.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=halo;ctx.fillRect(0,0,w,h);
+  for(const s of stars){const a=.2+.55*(.5+.5*Math.sin(t*1.6+s.phase));ctx.fillStyle=`rgba(255,170,222,${a})`;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);ctx.fill()}
+  const scale=Math.min(w*.39,h*.285),pulse=1+.027*Math.sin(t*2.2)+boost*.06,assemble=Math.min(1,Math.max(0,(t-.35)/2.1));
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const p of particles){
+   const scatter=(1-assemble)*Math.min(w,h)*.32,tx=cx+p.x*scale*pulse,ty=cy-p.y*scale*pulse;
+   const x=tx+Math.sin(t*1.2+p.phase)*scatter,y=ty+Math.cos(t*1.35+p.phase)*scatter+Math.sin(t*2+p.phase)*2.2;
+   ctx.font=`${p.size}px ui-monospace,monospace`;ctx.shadowColor='#ff2c9d';ctx.shadowBlur=12;
+   ctx.fillStyle=`rgba(255,${105+Math.floor(55*Math.sin(t*2+p.phase)**2)},205,.94)`;ctx.fillText(p.word,x,y);
+  }
+  ctx.shadowBlur=0;
+  for(let i=0;i<16;i++){const x=(i*91+t*13)%(w+30)-15,y=h*.12+(i*67)%(h*.72)+Math.sin(t*1.7+i)*8;ctx.font='14px sans-serif';ctx.fillStyle='rgba(255,90,180,.7)';ctx.fillText(i%3===0?'✦':'♥',x,y)}
+  ctx.font='15px system-ui,sans-serif';ctx.fillStyle='rgba(255,195,225,.9)';ctx.shadowColor='#ff279e';ctx.shadowBlur=14;
+  ctx.fillText('Ты моё самое нежное чудо ❤️',w/2,h*.84);ctx.shadowBlur=0;
+  boost*=.94;requestAnimationFrame(draw);
+ }
+ function tap(){boost=1;hint.textContent='Для тебя, моя зайка ❤️';hint.style.opacity='1';setTimeout(()=>hint.style.opacity='0',1800)}
+ addEventListener('resize',resize);addEventListener('pointerdown',tap);resize();requestAnimationFrame(draw);
+})();
+</script></body></html>
